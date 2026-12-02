@@ -33,8 +33,22 @@
 
 <p>
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/sec-skills-dark.svg">
+    <img src="./assets/sec-skills-light.svg" alt="BUS 02 // SKILL SET" width="100%">
+  </picture>
+</p>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/skills-dark.svg">
+    <img src="./assets/skills-light.svg" alt="Skills: TypeScript, Python, Java, C/C++, VHDL, MicroPython, ESP32, Raspberry Pi, PIC, FPGA, Arduino, MegaPi, LLM APIs, ElevenLabs, Mistral, OpenCV, UDP/TCP, 5G, Git, GitHub Actions" width="100%">
+  </picture>
+</p>
+
+<p>
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/sec-activity-dark.svg">
-    <img src="./assets/sec-activity-light.svg" alt="BUS 02 // CLOCK &amp; COMMITS" width="100%">
+    <img src="./assets/sec-activity-light.svg" alt="BUS 03 // CLOCK &amp; COMMITS" width="100%">
   </picture>
 </p>
 

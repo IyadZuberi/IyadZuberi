@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 22 Light & Dark Solder Mask PCB SVGs and validate strict XML.
+"""Generate 26 Light & Dark Solder Mask PCB SVGs and validate strict XML.
 
 Based on the GitSkins "Solder Mask PCB" theme generator:
 https://github.com/Furina-he/gitskins/tree/main/themes/pcb-solder-mask
@@ -459,6 +459,52 @@ def build_section(bus_code: str, title: str, right: str, mode: str, p: dict[str,
 </svg>"""
 
 
+SKILLS = [
+    ("LANGUAGES", "J-LANG", ["TypeScript", "Python", "Java", "C/C++", "VHDL", "MicroPython"]),
+    ("HARDWARE", "J-HW", ["ESP32", "Raspberry Pi", "PIC", "FPGA", "Arduino", "MegaPi"]),
+    ("AI & VISION", "J-AI", ["LLM APIs", "ElevenLabs", "Mistral", "OpenCV"]),
+    ("NETWORK & TOOLS", "J-NET", ["UDP/TCP", "5G", "Git", "GitHub Actions"]),
+]
+
+
+def build_skills(mode: str, p: dict[str, str]) -> str:
+    w, row_h, top = 846, 46, 10
+    h = top * 2 + row_h * len(SKILLS) - 4
+    gold = p["highlight"] if mode == "light" else p["accent"]
+    cw, pad = 6.6, 34  # mono glyph width at 11px, chip padding (pin + text)
+    parts: list[str] = []
+    n = 0
+    for r, (label, ref, items) in enumerate(SKILLS):
+        y = top + r * row_h
+        col = [p["secondary"], p["tertiary"], p["border"], p["secondary"]][r % 4] if mode == "light" else [p["accent"], p["secondary"], p["tertiary"], p["highlight"]][r % 4]
+        if r:
+            parts.append(f'<line x1="14" y1="{y - 2}" x2="{w - 14}" y2="{y - 2}" stroke="{p["borderSoft"]}" stroke-width="0.9" stroke-dasharray="3 3"/>')
+        parts.append(f'<circle cx="26" cy="{y + 21}" r="3.4" fill="{gold}"/>')
+        parts.append(f'<text x="38" y="{y + 19}" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="0.8" fill="{col}">{escape(label)}</text>')
+        parts.append(f'<text x="38" y="{y + 32}" font-family="{FONT_MONO}" font-size="8.5" fill="{p["muted"]}">{ref}</text>')
+        x = 210.0
+        for it in items:
+            cwid = len(it) * cw + pad
+            parts.append(
+                f'<g><rect x="{x:.1f}" y="{y + 9}" width="{cwid:.1f}" height="26" rx="3" fill="{p["surface"]}" stroke="{p["border"]}" stroke-width="1"/>'
+                f'<circle class="led" style="animation-delay:{(n % 7) * 0.45:.2f}s" cx="{x + 12:.1f}" cy="{y + 22}" r="3" fill="{gold}"/>'
+                f'<text x="{x + 22:.1f}" y="{y + 26}" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="{p["ink"]}">{escape(it)}</text></g>'
+            )
+            x += cwid + 10
+            n += 1
+    body = "\n  ".join(parts)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Skills: {escape(', '.join(i for _, _, l in SKILLS for i in l))}">
+  <title>Skill set — Solder Mask PCB</title>
+  <style>
+    .led {{ animation: ledblink 3.2s ease-in-out infinite; }}
+    @keyframes ledblink {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.3; }} }}
+    @media (prefers-reduced-motion: reduce) {{ .led {{ animation: none; }} }}
+  </style>
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="4" fill="{p["bg"]}" stroke="{p["borderSoft"]}" stroke-width="1"/>
+  {body}
+</svg>"""
+
+
 def build_card(
     idx: int,
     ref_des: str,
@@ -605,7 +651,9 @@ def main() -> None:
         files = {
             f"hero-{mode}.svg": build_hero(mode, pal),
             f"sec-work-{mode}.svg": build_section("BUS 01", "IC MODULES", "04 SMD PACKAGES · 2OZ CU", mode, pal),
-            f"sec-activity-{mode}.svg": build_section("BUS 02", "CLOCK & COMMITS", "CLK 24H · @IYADZUBERI", mode, pal),
+            f"sec-skills-{mode}.svg": build_section("BUS 02", "SKILL SET", f"{sum(len(i) for _, _, i in SKILLS)} PINS · ENIG", mode, pal),
+            f"skills-{mode}.svg": build_skills(mode, pal),
+            f"sec-activity-{mode}.svg": build_section("BUS 03", "CLOCK & COMMITS", "CLK 24H · @IYADZUBERI", mode, pal),
         }
         for bid, lbl, prim in buttons:
             files[f"btn-{bid}-{mode}.svg"] = build_button(lbl, prim, mode, pal)
