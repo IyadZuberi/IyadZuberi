@@ -67,7 +67,7 @@
 
 </details>
 
-## Background
+## Experience
 
 <picture><source media="(max-width: 600px)" srcset="./assets/glyph/background-mobile.svg"><img src="./assets/glyph/background.svg" width="100%" alt="Timeline: Brunel University BEng 2022 to 2026, STARlab Capital 2023, Brunel Innovation Centre 2024 to 2025, EY 2025"></picture>
 
